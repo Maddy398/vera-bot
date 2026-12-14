@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: vera-bot
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /v1/healthz
+    envVars:
+      - key: TEAM_NAME
+        sync: false
+      - key: TEAM_MEMBER
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
