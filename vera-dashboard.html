@@ -1,1533 +1,262 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vera AI Studio Workbench — Magicpin Evaluation Cockpit</title>
+  <title>Vera AI — Evaluation Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            cockpit: {
-              bg: '#090d16',
-              panel: 'rgba(15, 23, 42, 0.72)',
-              border: 'rgba(148, 163, 184, 0.14)'
-            }
-          },
-          animation: {
-            'fade-in-up': 'fadeInUp 0.25s ease-out forwards',
-            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-          },
-          keyframes: {
-            fadeInUp: {
-              '0%': { opacity: '0', transform: 'translateY(8px)' },
-              '100%': { opacity: '1', transform: 'translateY(0)' },
-            }
-          }
-        }
-      }
-    };
-  </script>
   <style>
-    body {
-      background-color: #090d16;
-      background-image:
-        radial-gradient(circle at 12% 15%, rgba(16, 185, 129, 0.09) 0%, transparent 35%),
-        radial-gradient(circle at 88% 12%, rgba(6, 182, 212, 0.08) 0%, transparent 35%),
-        radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.05) 0%, transparent 40%);
-      color: #f1f5f9;
-    }
-    .glass-panel {
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-    }
-    .wa-wallpaper {
-      background-color: #0b141a;
-      background-image: radial-gradient(rgba(37, 211, 102, 0.07) 1px, transparent 1px);
-      background-size: 18px 18px;
-    }
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.45); }
-
-    /* Typing dots bounce */
-    .typing-dot {
-      animation: typingBounce 1.3s infinite ease-in-out both;
-    }
-    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
-    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
-    @keyframes typingBounce {
-      0%, 80%, 100% { transform: scale(0.65); opacity: 0.4; }
-      40% { transform: scale(1); opacity: 1; }
-    }
+    body { background: #090d16; color: #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
+    .glass { background: rgba(17, 24, 39, 0.78); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
+    .wa-bg { background-color: #0b141a; background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0); background-size: 20px 20px; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
-
-  <!-- Top Cockpit Navigation & Live Telemetry Bar -->
-  <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80 shadow-lg">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-
-      <!-- Left: Brand Identity & Author Badge -->
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg shadow-emerald-500/20">
-            V
-            <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-950"></span>
-          </div>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">Vera AI Studio Workbench</h1>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                MADHUP_SHARMA
-              </span>
-              <span id="connBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                <span id="connDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-                <span id="connText">Connecting...</span>
-              </span>
-            </div>
-            <p class="text-[11px] text-slate-400">Magicpin Vera AI Challenge • Four-Context Deterministic Engine & Stateful WhatsApp Simulator</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right: Editable Base URL, Ping & Auto-CORS / Local Engine Toggle -->
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center bg-slate-950/90 border border-slate-700/80 rounded-xl px-2.5 py-1.5 flex-1 sm:flex-initial sm:w-80 focus-within:border-emerald-500 transition">
-          <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500 mr-2">URL</span>
-          <input id="baseUrlInput" type="url" value="https://vera-bot-2rcl.onrender.com"
-            class="w-full bg-transparent text-xs font-mono text-emerald-300 focus:outline-none" />
-          <span id="latencyBadge" class="ml-2 px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-slate-300 shrink-0">-- ms</span>
-        </div>
-
-        <button id="pingBtn" type="button" onclick="pingServer()"
-          class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 text-xs font-bold shadow-md shadow-emerald-500/20 transition flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-          Ping & Metadata
-        </button>
-
-        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 cursor-pointer select-none text-xs font-medium text-slate-300 hover:border-cyan-500/50 transition" title="Automatically engages deterministic local engine if browser CORS blocks cross-origin fetch">
-          <input id="localEngineToggle" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-emerald-500 focus:ring-emerald-500" />
-          <span>Local Engine Mode</span>
-        </label>
-
-        <button type="button" onclick="resetAllWorkbench()"
-          class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-rose-500/50 hover:text-rose-300 text-xs font-medium text-slate-400 transition">
-          Reset All
-        </button>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Bar -->
+  <header class="glass px-6 py-3 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center font-bold text-slate-950 text-lg shadow-lg shadow-emerald-500/20">V</div>
+      <div>
+        <h1 class="font-semibold text-white tracking-tight flex items-center gap-2">
+          Vera AI Studio <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">v2.0.0</span>
+        </h1>
+        <p class="text-xs text-slate-400">Magicpin Merchant & Customer WhatsApp Simulator</p>
       </div>
     </div>
-
-    <!-- Subtle CORS Auto-Fallback Banner -->
-    <div id="corsBanner" class="hidden bg-cyan-950/80 border-t border-cyan-500/30 px-4 py-2 text-xs text-cyan-200">
-      <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <span>⚡ <strong>Auto-CORS Fallback Active:</strong> Browser blocked cross-origin fetch to Render (expected for server-to-server webhook bots). Running deterministic mirror engine locally with 100% schema fidelity.</span>
-        <button type="button" onclick="document.getElementById('corsBanner').classList.add('hidden')" class="text-cyan-300 underline font-semibold self-end sm:self-auto">Hide</button>
-      </div>
+    <div class="flex items-center gap-2 flex-1 max-w-xl">
+      <input id="baseUrl" type="text" value="https://vera-bot-2rcl.onrender.com" class="w-full bg-slate-900/90 border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500" />
+      <button onclick="checkHealth()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-emerald-400 border border-slate-700 transition whitespace-nowrap">Ping Server</button>
     </div>
+    <div id="statusBadge" class="text-xs px-3 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Ready</div>
   </header>
 
-  <!-- Main 3-Column Studio Workbench -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-    <!-- ===================================================================== -->
-    <!-- COLUMN 1 (4 Cols): SCENARIO BUILDER & INTERACTIVE CONTEXT CONTROLS    -->
-    <!-- ===================================================================== -->
-    <section class="lg:col-span-4 space-y-4">
-
-      <!-- 5 One-Click Scenario Preset Cards -->
-      <div class="glass-panel rounded-2xl p-4 shadow-xl space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">1. Scenario Presets</h2>
-            <p class="text-[11px] text-slate-400">Select a vertical to load contexts, or double-click to run E2E.</p>
-          </div>
-          <span id="activePresetTag" class="px-2 py-0.5 rounded-md text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-            dentist_digest
-          </span>
-        </div>
-
-        <div class="grid grid-cols-1 gap-2" id="presetCardsContainer">
-          <!-- Card 1: Dentist -->
-          <button type="button" data-preset="dentist" onclick="selectPreset('dentist')" ondblclick="executeE2EPipeline()"
-            class="preset-card text-left p-3 rounded-xl border border-emerald-500/60 bg-emerald-500/10 transition hover:border-emerald-400">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-white flex items-center gap-1.5">🦷 Dentist Research Digest</span>
-              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">peer_clinical</span>
-            </div>
-            <p class="text-[11px] text-slate-300 mt-1">Dr. Meera Dental Clinic • JIDA Oct 2026 p.14 (2,100-patient trial) • 78 high-risk adults.</p>
-          </button>
-
-          <!-- Card 2: Salon -->
-          <button type="button" data-preset="salon" onclick="selectPreset('salon')" ondblclick="executeE2EPipeline()"
-            class="preset-card text-left p-3 rounded-xl border border-slate-800 bg-slate-900/60 transition hover:border-cyan-500/60">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-white flex items-center gap-1.5">💇‍♀️ Salon Hinglish Festival Hook</span>
-              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">hi-en mix</span>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-1">Studio11 Salon (Riya) • New Year Week • Bridal Glow Facial @ ₹799.</p>
-          </button>
-
-          <!-- Card 3: Restaurant -->
-          <button type="button" data-preset="restaurant" onclick="selectPreset('restaurant')" ondblclick="executeE2EPipeline()"
-            class="preset-card text-left p-3 rounded-xl border border-slate-800 bg-slate-900/60 transition hover:border-amber-500/60">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-white flex items-center gap-1.5">🍕 Restaurant Performance Dip</span>
-              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">calls -35%</span>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-1">Pizza Junction (Aman) • Calls -35% in 7d (baseline 28) • Farmhouse Pizza @ ₹199.</p>
-          </button>
-
-          <!-- Card 4: Customer Recall WITH Consent -->
-          <button type="button" data-preset="customer_valid" onclick="selectPreset('customer_valid')" ondblclick="executeE2EPipeline()"
-            class="preset-card text-left p-3 rounded-xl border border-slate-800 bg-slate-900/60 transition hover:border-emerald-500/60">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-white flex items-center gap-1.5"> Customer Recall WITH Consent</span>
-              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">opt_in: true</span>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-1">Neha (lapsed_soft) • Preferred slots: Wed 6pm / Thu 5pm • recall_reminders.</p>
-          </button>
-
-          <!-- Card 5: Consent Guardrail / Opt-Out Block -->
-          <button type="button" data-preset="customer_blocked" onclick="selectPreset('customer_blocked')" ondblclick="executeE2EPipeline()"
-            class="preset-card text-left p-3 rounded-xl border border-slate-800 bg-slate-900/60 transition hover:border-rose-500/60">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-white flex items-center gap-1.5">🛡️ Consent Guardrail / Opt-Out Block</span>
-              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300">opt_in: false</span>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-1">Karan (reminder_opt_in: false) • Visually demonstrates trigger suppression!</p>
-          </button>
-        </div>
+  <!-- Main 3-Column Cockpit -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 max-w-[1600px] w-full mx-auto">
+    
+    <!-- Left: Scenarios & Controls -->
+    <section class="lg:col-span-4 glass rounded-2xl p-4 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-white uppercase tracking-wider">1. Test Scenarios</h2>
+        <button onclick="teardownServer()" class="text-xs text-rose-400 hover:text-rose-300 underline">Reset Server State</button>
       </div>
 
-      <!-- Interactive Live Context Sliders & Toggles -->
-      <div class="glass-panel rounded-2xl p-4 shadow-xl space-y-3.5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400">2. Live Context Parameters</h2>
-          <span class="text-[10px] font-mono text-slate-400">Real-time JSON sync</span>
-        </div>
+      <div class="grid grid-cols-1 gap-2">
+        <button onclick="runScenario('dentist')" class="text-left p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/40 transition group">
+          <div class="flex justify-between items-center">
+            <span class="font-medium text-sm text-white group-hover:text-emerald-400">🦷 Dentist — Research Digest</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">Peer Clinical</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">Dr. Meera • JIDA Oct 2026 trial • 78 high-risk adults</p>
+        </button>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Merchant Name</label>
-            <input id="ctrlMerchantName" type="text" oninput="syncControlsToJson()"
-              class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950/90 border border-slate-700/80 text-xs text-white focus:border-cyan-500 focus:outline-none" />
+        <button onclick="runScenario('salon')" class="text-left p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/40 transition group">
+          <div class="flex justify-between items-center">
+            <span class="font-medium text-sm text-white group-hover:text-emerald-400">💇‍♀️ Salon — Festive Hinglish</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Code-Mix</span>
           </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Owner First Name</label>
-            <input id="ctrlOwnerName" type="text" oninput="syncControlsToJson()"
-              class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950/90 border border-slate-700/80 text-xs text-white focus:border-cyan-500 focus:outline-none" />
-          </div>
-        </div>
+          <p class="text-xs text-slate-400 mt-1">Studio11 (Riya) • Bridal Glow Facial @ ₹799 • New Year</p>
+        </button>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Live Offer Title & Price</label>
-            <input id="ctrlOfferTitle" type="text" oninput="syncControlsToJson()"
-              class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950/90 border border-slate-700/80 text-xs text-white focus:border-cyan-500 focus:outline-none" />
+        <button onclick="runScenario('restaurant')" class="text-left p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/40 transition group">
+          <div class="flex justify-between items-center">
+            <span class="font-medium text-sm text-white group-hover:text-emerald-400">🍕 Restaurant — Performance Dip</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">-35% Calls</span>
           </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Language Mode</label>
-            <div class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-950/90 border border-slate-700/80">
-              <button type="button" id="langEnBtn" onclick="setLanguageMode('en')" class="py-1 rounded text-[11px] font-semibold bg-cyan-500 text-slate-950 transition">English</button>
-              <button type="button" id="langHiEnBtn" onclick="setLanguageMode('hi-en')" class="py-1 rounded text-[11px] font-semibold text-slate-400 hover:text-white transition">hi-en Mix</button>
-            </div>
-          </div>
-        </div>
+          <p class="text-xs text-slate-400 mt-1">Pizza Junction (Aman) • Farmhouse Pizza @ ₹199</p>
+        </button>
 
-        <!-- Version Slider & Customer Consent Toggle -->
-        <div class="pt-1 space-y-2.5">
-          <div>
-            <div class="flex items-center justify-between text-[11px] mb-1">
-              <span class="text-slate-400">Context Version (lower = tests <code class="text-amber-300">stale_version</code>)</span>
-              <span id="ctrlVersionDisplay" class="font-mono font-bold text-emerald-400">v201</span>
-            </div>
-            <input id="ctrlVersionSlider" type="range" min="1" max="500" value="201" oninput="syncControlsToJson()"
-              class="w-full accent-emerald-500 cursor-pointer" />
+        <button onclick="runScenario('customer_recall')" class="text-left p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/40 transition group">
+          <div class="flex justify-between items-center">
+            <span class="font-medium text-sm text-white group-hover:text-emerald-400">📅 Customer Recall (With Consent)</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Opt-In True</span>
           </div>
-
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
-            <div>
-              <div class="text-xs font-semibold text-slate-200">Customer Reminder Consent</div>
-              <div class="text-[10px] text-slate-400"><code class="font-mono">reminder_opt_in</code> & <code class="font-mono">recall_reminders</code></div>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input id="ctrlConsentToggle" type="checkbox" checked onchange="syncControlsToJson()" class="sr-only peer" />
-              <div class="w-10 h-5 bg-rose-950 border border-rose-500/40 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500 peer-checked:border-emerald-400"></div>
-            </label>
-          </div>
-        </div>
-
-        <!-- Collapsible Raw JSON Payload Editor -->
-        <div class="border border-slate-800 rounded-xl overflow-hidden">
-          <div class="px-3 py-2 bg-slate-950/90 flex items-center justify-between">
-            <button type="button" onclick="toggleRawEditor()" class="text-[11px] font-mono font-semibold text-slate-300 hover:text-emerald-400 flex items-center gap-1.5">
-              <span id="rawEditorChevron">▸</span> Editable Context Bundle JSON
-            </button>
-            <button type="button" onclick="formatRawEditorJson()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-cyan-300">
-              Format JSON
-            </button>
-          </div>
-          <div id="rawEditorWrapper" class="hidden p-2 bg-slate-950">
-            <textarea id="rawPayloadTextarea" rows="8" spellcheck="false"
-              class="w-full bg-transparent text-[11px] font-mono text-emerald-200 focus:outline-none resize-y leading-relaxed"></textarea>
-          </div>
-        </div>
-
-        <!-- Mega-Button: Push All Contexts + Run Tick -->
-        <button id="megaE2EBtn" type="button" onclick="executeE2EPipeline()"
-          class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 active:scale-[0.99] text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          Push All Contexts + Run Tick (1-Click E2E)
+          <p class="text-xs text-slate-400 mt-1">Neha (lapsed_soft) • Wed 6pm / Thu 5pm slot nudge</p>
         </button>
       </div>
-    </section>
 
-    <!-- ===================================================================== -->
-    <!-- COLUMN 2 (4 Cols): REALISTIC INTERACTIVE IPHONE / WHATSAPP SIMULATOR  -->
-    <!-- ===================================================================== -->
-    <section class="lg:col-span-4 flex justify-center">
-      <div class="w-full max-w-[430px] rounded-[2.2rem] border-[6px] border-slate-800 bg-slate-950 shadow-2xl shadow-black/60 overflow-hidden flex flex-col h-[760px]">
-
-        <!-- iPhone Notch & Status Bar -->
-        <div class="bg-[#1f2c34] px-6 pt-2 pb-1 flex items-center justify-between text-[10px] font-semibold text-slate-300 select-none">
-          <span>20:50</span>
-          <div class="w-20 h-3.5 bg-slate-950 rounded-full"></div>
-          <div class="flex items-center gap-1">
-            <span>5G</span>
-            <span>100%</span>
-          </div>
+      <div class="border-t border-slate-800 pt-3">
+        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Quick Edge-Case Tests</h3>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="runDuplicateTick()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">🔁 Duplicate Tick Check</button>
+          <button onclick="sendQuickReply('YES, please send it!')" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30">✅ Reply "YES"</button>
+          <button onclick="sendQuickReply('Stop messaging me, spam!')" class="text-xs px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30">🛑 Hostile Opt-Out</button>
         </div>
-
-        <!-- WhatsApp Business Header -->
-        <div class="bg-[#1f2c34] px-3.5 py-2.5 flex items-center justify-between border-b border-slate-800/80 shrink-0">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-extrabold text-sm shrink-0 shadow">
-              V
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1">
-                <span class="font-bold text-xs sm:text-sm text-white truncate">Vera • Magicpin Partner AI</span>
-                <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-              </div>
-              <div id="waPresenceText" class="text-[11px] text-emerald-400 truncate">online • deterministic rule engine</div>
-            </div>
-          </div>
-          <button type="button" onclick="clearWhatsAppStream()" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono text-slate-300 transition">
-            Clear
-          </button>
-        </div>
-
-        <!-- Active Conversation Context Banner -->
-        <div id="waActiveConvBar" class="hidden px-3 py-1.5 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between text-[10px] font-mono text-cyan-300 shrink-0">
-          <span id="waConvIdText" class="truncate">conv_...</span>
-          <span id="waTurnBadge" class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 shrink-0">Turn 1</span>
-        </div>
-
-        <!-- Chat Message Stream -->
-        <div id="waStream" class="flex-1 p-3.5 wa-wallpaper overflow-y-auto space-y-3">
-          <div class="mx-auto max-w-[280px] text-center px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300 shadow">
-            🔒 End-to-end grounded messages. Click <strong class="text-emerald-400">Push All Contexts + Run Tick</strong> on the left to dispatch a trigger!
-          </div>
-        </div>
-
-        <!-- Typing Indicator (Hidden until active) -->
-        <div id="waTypingRow" class="hidden px-4 py-1.5 wa-wallpaper shrink-0">
-          <div class="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl rounded-tl-sm bg-[#202c33] border border-slate-700/60">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 typing-dot"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 typing-dot"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 typing-dot"></span>
-            <span class="text-[10px] font-mono text-slate-400 ml-1">Vera is typing...</span>
-          </div>
-        </div>
-
-        <!-- Interactive Quick-Reply Action Chips -->
-        <div class="px-2.5 py-2 bg-[#182229] border-t border-slate-800 shrink-0">
-          <div class="flex items-center justify-between mb-1.5 px-0.5">
-            <span class="text-[9px] font-mono uppercase tracking-wider text-slate-400">Quick-Reply Test Scenarios</span>
-            <span class="text-[9px] font-mono text-emerald-400">POST /v1/reply & /v1/tick</span>
-          </div>
-          <div class="flex gap-1.5 overflow-x-auto pb-1">
-            <button type="button" onclick="triggerQuickReply('Yes, send it!')"
-              class="shrink-0 px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[10px] font-semibold transition">
-              Yes, send it!
-            </button>
-            <button type="button" onclick="triggerQuickReply('Haan bana do post!')"
-              class="shrink-0 px-2.5 py-1 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-[10px] font-semibold transition">
-              Haan bana do post!
-            </button>
-            <button type="button" onclick="triggerQuickReply('Not right now / Stop')"
-              class="shrink-0 px-2.5 py-1 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-[10px] font-semibold transition">
-              Not right now / Stop
-            </button>
-            <button type="button" onclick="runAutoReplyLoopDemo()"
-              class="shrink-0 px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[10px] font-semibold transition">
-              Auto-Reply Bot Loop (x3)
-            </button>
-            <button type="button" onclick="runDuplicateReTickCheck()"
-              class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[10px] font-semibold transition">
-              Reset & Re-Tick (Duplicate Check)
-            </button>
-          </div>
-        </div>
-
-        <!-- WhatsApp Text Input Bar -->
-        <form onsubmit="submitWhatsAppForm(event)" class="p-2.5 bg-[#1f2c34] flex items-center gap-2 shrink-0">
-          <input id="waUserInput" type="text" placeholder="Message as merchant/customer..."
-            class="flex-1 px-3.5 py-2 rounded-full bg-[#2a3942] text-xs text-white placeholder-slate-400 border border-slate-700/60 focus:outline-none focus:border-emerald-500" />
-          <button type="submit"
-            class="w-9 h-9 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 flex items-center justify-center shadow transition shrink-0" title="Send Reply">
-            <svg class="w-4 h-4 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-          </button>
-        </form>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- COLUMN 3 (4 Cols): EVALUATION SCORECARD & HTTP NETWORK INSPECTOR      -->
-    <!-- ===================================================================== -->
-    <section class="lg:col-span-4 space-y-4">
-
-      <!-- Animated 5-Criteria Evaluation Rubric Scorecard -->
-      <div class="glass-panel rounded-2xl p-4 shadow-xl space-y-3">
-        <div class="flex items-center justify-between">
+    <!-- Center: WhatsApp Simulator -->
+    <section class="lg:col-span-4 glass rounded-2xl overflow-hidden flex flex-col border border-slate-800 h-[640px]">
+      <div class="bg-[#1f2c34] px-4 py-3 flex items-center justify-between border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center font-bold text-slate-950">V</div>
           <div>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">3. Evaluation Rubric Scorecard</h2>
-            <p class="text-[11px] text-slate-400">Real-time verification across Magicpin's 5 grading pillars.</p>
-          </div>
-          <div class="text-right">
-            <span id="overallScoreText" class="text-base font-extrabold font-mono text-emerald-400">0/100</span>
+            <div class="text-sm font-semibold text-white flex items-center gap-1.5">
+              Vera by Magicpin
+              <svg class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            </div>
+            <div class="text-[11px] text-emerald-400">Business Account • Online</div>
           </div>
         </div>
+        <span id="convPill" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">no_active_conv</span>
+      </div>
 
-        <div class="space-y-2.5" id="rubricContainer">
-          <!-- Criterion 1 -->
-          <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/90">
-            <div class="flex items-center justify-between text-xs mb-1">
-              <span class="font-semibold text-slate-200">1. Specificity & Zero Hallucination</span>
-              <span id="badgeCrit1" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-400">PENDING</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="barCrit1" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
-            </div>
-          </div>
-
-          <!-- Criterion 2 -->
-          <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/90">
-            <div class="flex items-center justify-between text-xs mb-1">
-              <span class="font-semibold text-slate-200">2. Personalization & Language Fit</span>
-              <span id="badgeCrit2" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-400">PENDING</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="barCrit2" class="h-full bg-cyan-500 transition-all duration-500" style="width: 0%"></div>
-            </div>
-          </div>
-
-          <!-- Criterion 3 -->
-          <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/90">
-            <div class="flex items-center justify-between text-xs mb-1">
-              <span class="font-semibold text-slate-200">3. Consent & Anti-Spam Guardrails</span>
-              <span id="badgeCrit3" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-400">PENDING</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="barCrit3" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
-            </div>
-          </div>
-
-          <!-- Criterion 4 -->
-          <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/90">
-            <div class="flex items-center justify-between text-xs mb-1">
-              <span class="font-semibold text-slate-200">4. Intent Transition Handoff</span>
-              <span id="badgeCrit4" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-400">PENDING</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="barCrit4" class="h-full bg-amber-500 transition-all duration-500" style="width: 0%"></div>
-            </div>
-          </div>
-
-          <!-- Criterion 5 -->
-          <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/90">
-            <div class="flex items-center justify-between text-xs mb-1">
-              <span class="font-semibold text-slate-200">5. Idempotency & Suppression</span>
-              <span id="badgeCrit5" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-400">PENDING</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="barCrit5" class="h-full bg-cyan-500 transition-all duration-500" style="width: 0%"></div>
-            </div>
-          </div>
+      <div id="chatBox" class="flex-1 wa-bg p-4 overflow-y-auto flex flex-col gap-3">
+        <div class="self-center text-[11px] bg-[#182229] text-slate-400 px-3 py-1 rounded-lg border border-slate-800">
+          Pick any scenario on the left to trigger Vera
         </div>
       </div>
 
-      <!-- Live HTTP Network Inspector & Timeline Log -->
-      <div class="glass-panel rounded-2xl shadow-xl overflow-hidden flex flex-col h-[415px]">
-        <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between shrink-0">
-          <div class="flex items-center gap-2">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400">4. HTTP Network Inspector</h2>
-            <span id="netEventCount" class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-slate-300">0</span>
-          </div>
-          <button type="button" onclick="clearNetworkLogs()" class="text-[11px] text-slate-400 hover:text-white font-mono">
-            Clear Logs
-          </button>
-        </div>
+      <form onsubmit="handleChatSubmit(event)" class="bg-[#1f2c34] p-3 flex items-center gap-2">
+        <input id="chatInput" type="text" placeholder="Type merchant/customer reply..." class="flex-1 bg-[#2a3942] text-sm text-white placeholder-slate-400 rounded-full px-4 py-2 focus:outline-none" />
+        <button type="submit" class="w-9 h-9 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center font-bold transition">➤</button>
+      </form>
+    </section>
 
-        <div id="networkLogList" class="flex-1 p-3 overflow-y-auto space-y-2.5">
-          <div class="text-center py-8 text-xs text-slate-500 font-mono">
-            No HTTP calls recorded yet. Click any preset or "Ping & Metadata".
-          </div>
-        </div>
+    <!-- Right: Live JSON & Rationale Inspector -->
+    <section class="lg:col-span-4 glass rounded-2xl p-4 flex flex-col gap-3 h-[640px]">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-white uppercase tracking-wider">3. Live API Payload Inspector</h2>
+        <span id="latencyPill" class="text-xs font-mono text-slate-400">-- ms</span>
       </div>
-
+      <div id="rationaleCard" class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-200 hidden"></div>
+      <pre id="jsonViewer" class="flex-1 bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-xs font-mono text-emerald-300 overflow-auto">{
+  "hint": "Click a scenario on the left to inspect live /v1/context, /v1/tick, and /v1/reply responses from Render."
+}</pre>
     </section>
   </main>
 
-  <!-- Floating Toast Notification (No alert/confirm used) -->
-  <div id="toastBanner" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-emerald-500/40 text-xs font-medium text-emerald-200 shadow-2xl"></div>
-
   <script>
-    // =========================================================================
-    // GLOBAL STATE & PRESET DEFINITIONS
-    // =========================================================================
-    let currentPresetKey = 'dentist';
-    let currentLangMode = 'en';
-    let activeConversation = null; // { conversation_id, merchant_id, customer_id, from_role, turn_number, trigger_id }
-    let networkLogs = [];
+    let activeConv = null;
+    let turnNumber = 1;
 
-    const rubricScores = {
-      crit1: 0, // Specificity & Zero Hallucination
-      crit2: 0, // Personalization & Language Fit
-      crit3: 0, // Consent & Anti-Spam Guardrails
-      crit4: 0, // Intent Transition Handoff
-      crit5: 0  // Idempotency & Suppression
-    };
+    function getBase() { return document.getElementById('baseUrl').value.replace(/\/$/, ''); }
 
-    // Deterministic Local Engine Store (mirrors Render backend 1:1)
-    const localEngine = {
-      startTime: Date.now(),
-      contexts: { category: {}, merchant: {}, customer: {}, trigger: {} },
-      dispatchedTriggers: new Set(),
-      conversations: {}
-    };
-
-    const PRESET_TEMPLATES = {
-      dentist: {
-        merchantName: 'Dr. Meera Dental Clinic',
-        ownerName: 'Meera',
-        offerTitle: 'Dental Cleaning @ ₹299',
-        lang: 'en',
-        consent: true,
-        buildBundle: (ctrl) => {
-          const v = ctrl.version;
-          const now = '2026-12-14T15:05:00Z';
-          const trgId = `trg_dentist_v${v}`;
-          return {
-            triggerIds: [trgId],
-            contexts: [
-              {
-                scope: 'category', context_id: 'dentists', version: v, delivered_at: now,
-                payload: {
-                  slug: 'dentists',
-                  offer_catalog: [{ title: ctrl.offerTitle, type: 'service_at_price' }],
-                  voice: { tone: 'peer_clinical' },
-                  peer_stats: { avg_rating: 4.4, avg_reviews: 62, avg_ctr: 0.030 },
-                  digest: [{
-                    id: 'd_jida_1',
-                    title: '3-mo fluoride recall cuts caries 38% better than 6-mo',
-                    source: 'JIDA Oct 2026, p.14',
-                    trial_n: 2100,
-                    patient_segment: 'high_risk_adults'
-                  }]
-                }
-              },
-              {
-                scope: 'merchant', context_id: 'm_001_drmeera', version: v, delivered_at: now,
-                payload: {
-                  merchant_id: 'm_001_drmeera', category_slug: 'dentists',
-                  identity: { name: ctrl.merchantName, owner_first_name: ctrl.ownerName, languages: ctrl.lang === 'hi-en' ? ['hi', 'en'] : ['en'] },
-                  performance: { views: 2410, calls: 18, ctr: 0.021 },
-                  offers: [{ title: ctrl.offerTitle, status: 'active' }],
-                  customer_aggregate: { high_risk_adult_count: 78 }
-                }
-              },
-              {
-                scope: 'trigger', context_id: trgId, version: v, delivered_at: now,
-                payload: {
-                  id: trgId, scope: 'merchant', kind: 'research_digest', merchant_id: 'm_001_drmeera',
-                  suppression_key: `research:dentists:v${v}`,
-                  payload: { top_item_id: 'd_jida_1' }
-                }
-              }
-            ]
-          };
-        }
-      },
-      salon: {
-        merchantName: 'Studio11 Salon',
-        ownerName: 'Riya',
-        offerTitle: 'Bridal Glow Facial @ ₹799',
-        lang: 'hi-en',
-        consent: true,
-        buildBundle: (ctrl) => {
-          const v = ctrl.version;
-          const now = '2026-12-14T16:05:00Z';
-          const trgId = `trg_salon_v${v}`;
-          return {
-            triggerIds: [trgId],
-            contexts: [
-              {
-                scope: 'category', context_id: 'salons', version: v, delivered_at: now,
-                payload: {
-                  slug: 'salons',
-                  offer_catalog: [{ title: ctrl.offerTitle, type: 'service_at_price' }],
-                  seasonal_beats: [{ month_range: 'Oct-Dec', note: 'Wedding season styling rush is peaking' }]
-                }
-              },
-              {
-                scope: 'merchant', context_id: 'm_salon_01', version: v, delivered_at: now,
-                payload: {
-                  merchant_id: 'm_salon_01', category_slug: 'salons',
-                  identity: { name: ctrl.merchantName, owner_first_name: ctrl.ownerName, languages: ctrl.lang === 'hi-en' ? ['hi', 'en'] : ['en'] },
-                  offers: [{ title: ctrl.offerTitle, status: 'active' }],
-                  performance: { views: 3200, calls: 24, window_days: 30 }
-                }
-              },
-              {
-                scope: 'trigger', context_id: trgId, version: v, delivered_at: now,
-                payload: {
-                  id: trgId, scope: 'merchant', kind: 'festival', merchant_id: 'm_salon_01',
-                  suppression_key: `fest:salon:v${v}`,
-                  payload: { festival: 'New Year Week', date: '2026-12-31T00:00:00Z', days_until: 17 }
-                }
-              }
-            ]
-          };
-        }
-      },
-      restaurant: {
-        merchantName: 'Pizza Junction',
-        ownerName: 'Aman',
-        offerTitle: 'Farmhouse Pizza @ ₹199',
-        lang: 'hi-en',
-        consent: true,
-        buildBundle: (ctrl) => {
-          const v = ctrl.version;
-          const now = '2026-12-14T16:05:00Z';
-          const trgId = `trg_rest_v${v}`;
-          return {
-            triggerIds: [trgId],
-            contexts: [
-              {
-                scope: 'category', context_id: 'restaurants', version: v, delivered_at: now,
-                payload: {
-                  slug: 'restaurants',
-                  offer_catalog: [{ title: ctrl.offerTitle, type: 'service_at_price' }],
-                  peer_stats: { avg_calls_30d: 50 }
-                }
-              },
-              {
-                scope: 'merchant', context_id: 'm_rest_01', version: v, delivered_at: now,
-                payload: {
-                  merchant_id: 'm_rest_01', category_slug: 'restaurants',
-                  identity: { name: ctrl.merchantName, owner_first_name: ctrl.ownerName, languages: ctrl.lang === 'hi-en' ? ['hi', 'en'] : ['en'] },
-                  offers: [{ title: ctrl.offerTitle, status: 'active' }],
-                  performance: { views: 4100, calls: 18, window_days: 30 }
-                }
-              },
-              {
-                scope: 'trigger', context_id: trgId, version: v, delivered_at: now,
-                payload: {
-                  id: trgId, scope: 'merchant', kind: 'perf_dip', merchant_id: 'm_rest_01',
-                  suppression_key: `perfdip:rest:v${v}`,
-                  payload: { metric: 'calls', delta_pct: -0.35, window: '7d', vs_baseline: 28 }
-                }
-              }
-            ]
-          };
-        }
-      },
-      customer_valid: {
-        merchantName: 'Studio11 Salon',
-        ownerName: 'Riya',
-        offerTitle: 'Bridal Glow Facial @ ₹799',
-        lang: 'hi-en',
-        consent: true,
-        buildBundle: (ctrl) => {
-          const v = ctrl.version;
-          const now = '2026-12-14T16:05:00Z';
-          const trgId = `trg_cus_valid_v${v}`;
-          return {
-            triggerIds: [trgId],
-            contexts: [
-              {
-                scope: 'category', context_id: 'salons', version: v, delivered_at: now,
-                payload: { slug: 'salons', offer_catalog: [{ title: ctrl.offerTitle, type: 'service_at_price' }] }
-              },
-              {
-                scope: 'merchant', context_id: 'm_salon_01', version: v, delivered_at: now,
-                payload: {
-                  merchant_id: 'm_salon_01', category_slug: 'salons',
-                  identity: { name: ctrl.merchantName, owner_first_name: ctrl.ownerName, languages: ctrl.lang === 'hi-en' ? ['hi', 'en'] : ['en'] },
-                  offers: [{ title: ctrl.offerTitle, status: 'active' }]
-                }
-              },
-              {
-                scope: 'customer', context_id: 'c_valid_01', version: v, delivered_at: now,
-                payload: {
-                  customer_id: 'c_valid_01', merchant_id: 'm_salon_01',
-                  identity: { name: 'Neha', language_pref: ctrl.lang === 'hi-en' ? 'hi-en mix' : 'en' },
-                  relationship: { last_visit: '2026-07-10', visits_total: 3, services_received: ['haircut', 'spa'] },
-                  state: 'lapsed_soft',
-                  preferences: { preferred_slots: 'weekday_evening', reminder_opt_in: ctrl.consent },
-                  consent: { scope: ctrl.consent ? ['recall_reminders'] : [] }
-                }
-              },
-              {
-                scope: 'trigger', context_id: trgId, version: v, delivered_at: now,
-                payload: {
-                  id: trgId, scope: 'customer', kind: 'recall_due',
-                  merchant_id: 'm_salon_01', customer_id: 'c_valid_01',
-                  suppression_key: `recall:c_valid_01:v${v}`,
-                  payload: { slots: ['Wed 6pm', 'Thu 5pm'] }
-                }
-              }
-            ]
-          };
-        }
-      },
-      customer_blocked: {
-        merchantName: 'Studio11 Salon',
-        ownerName: 'Riya',
-        offerTitle: 'Bridal Glow Facial @ ₹799',
-        lang: 'en',
-        consent: false,
-        buildBundle: (ctrl) => {
-          const v = ctrl.version;
-          const now = '2026-12-14T16:05:00Z';
-          const trgId = `trg_cus_blocked_v${v}`;
-          return {
-            triggerIds: [trgId],
-            contexts: [
-              {
-                scope: 'category', context_id: 'salons', version: v, delivered_at: now,
-                payload: { slug: 'salons', offer_catalog: [{ title: ctrl.offerTitle, type: 'service_at_price' }] }
-              },
-              {
-                scope: 'merchant', context_id: 'm_salon_01', version: v, delivered_at: now,
-                payload: {
-                  merchant_id: 'm_salon_01', category_slug: 'salons',
-                  identity: { name: ctrl.merchantName, owner_first_name: ctrl.ownerName, languages: ['en'] },
-                  offers: [{ title: ctrl.offerTitle, status: 'active' }]
-                }
-              },
-              {
-                scope: 'customer', context_id: 'c_noconsent_02', version: v, delivered_at: now,
-                payload: {
-                  customer_id: 'c_noconsent_02', merchant_id: 'm_salon_01',
-                  identity: { name: 'Karan', language_pref: 'en' },
-                  preferences: { reminder_opt_in: ctrl.consent },
-                  consent: { scope: ctrl.consent ? ['recall_reminders'] : [] }
-                }
-              },
-              {
-                scope: 'trigger', context_id: trgId, version: v, delivered_at: now,
-                payload: {
-                  id: trgId, scope: 'customer', kind: 'recall_due',
-                  merchant_id: 'm_salon_01', customer_id: 'c_noconsent_02',
-                  suppression_key: `recall:c_noconsent_02:v${v}`,
-                  payload: { slots: ['Wed 6pm'] }
-                }
-              }
-            ]
-          };
-        }
-      }
-    };
-
-    // =========================================================================
-    // UI HELPERS & SCORECARD UPDATER
-    // =========================================================================
-    function showToast(msg) {
-      const el = document.getElementById('toastBanner');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    function setStatus(text, ok = true) {
+      const el = document.getElementById('statusBadge');
+      el.textContent = text;
+      el.className = `text-xs px-3 py-1 rounded-full border ${ok ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border-rose-500/30'}`;
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function updateRubricCriterion(key, scorePct, badgeText, badgeTone = 'pass') {
-      rubricScores[key] = Math.max(rubricScores[key], scorePct);
-      const num = key.replace('crit', '');
-      const bar = document.getElementById(`barCrit${num}`);
-      const badge = document.getElementById(`badgeCrit${num}`);
-
-      bar.style.width = `${rubricScores[key]}%`;
-      badge.textContent = badgeText;
-
-      badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono ';
-      if (badgeTone === 'pass') {
-        badge.className += 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-      } else if (badgeTone === 'warn') {
-        badge.className += 'bg-amber-500/20 text-amber-300 border border-amber-500/30';
-      } else {
-        badge.className += 'bg-rose-500/20 text-rose-300 border border-rose-500/30';
-      }
-
-      const avg = Math.round(
-        (rubricScores.crit1 + rubricScores.crit2 + rubricScores.crit3 + rubricScores.crit4 + rubricScores.crit5) / 5
-      );
-      document.getElementById('overallScoreText').textContent = `${avg}/100`;
-    }
-
-    // =========================================================================
-    // PRESET SELECTION & LIVE PARAMETER SYNC
-    // =========================================================================
-    function selectPreset(key) {
-      currentPresetKey = key;
-      const tpl = PRESET_TEMPLATES[key];
-      document.getElementById('activePresetTag').textContent = key;
-
-      // Highlight selected card
-      document.querySelectorAll('.preset-card').forEach(card => {
-        if (card.dataset.preset === key) {
-          card.classList.remove('border-slate-800', 'bg-slate-900/60');
-          card.classList.add('border-emerald-500/70', 'bg-emerald-500/10');
-        } else {
-          card.classList.add('border-slate-800', 'bg-slate-900/60');
-          card.classList.remove('border-emerald-500/70', 'bg-emerald-500/10');
-        }
-      });
-
-      document.getElementById('ctrlMerchantName').value = tpl.merchantName;
-      document.getElementById('ctrlOwnerName').value = tpl.ownerName;
-      document.getElementById('ctrlOfferTitle').value = tpl.offerTitle;
-      document.getElementById('ctrlConsentToggle').checked = tpl.consent;
-      setLanguageMode(tpl.lang, false);
-      syncControlsToJson();
-    }
-
-    function setLanguageMode(lang, shouldSync = true) {
-      currentLangMode = lang;
-      const enBtn = document.getElementById('langEnBtn');
-      const hiBtn = document.getElementById('langHiEnBtn');
-      if (lang === 'en') {
-        enBtn.className = 'py-1 rounded text-[11px] font-semibold bg-cyan-500 text-slate-950 transition';
-        hiBtn.className = 'py-1 rounded text-[11px] font-semibold text-slate-400 hover:text-white transition';
-      } else {
-        hiBtn.className = 'py-1 rounded text-[11px] font-semibold bg-cyan-500 text-slate-950 transition';
-        enBtn.className = 'py-1 rounded text-[11px] font-semibold text-slate-400 hover:text-white transition';
-      }
-      if (shouldSync) syncControlsToJson();
-    }
-
-    function getControlValues() {
-      return {
-        merchantName: document.getElementById('ctrlMerchantName').value.trim() || 'Merchant',
-        ownerName: document.getElementById('ctrlOwnerName').value.trim() || 'Partner',
-        offerTitle: document.getElementById('ctrlOfferTitle').value.trim() || 'Special Offer @ ₹199',
-        lang: currentLangMode,
-        version: parseInt(document.getElementById('ctrlVersionSlider').value, 10) || 201,
-        consent: document.getElementById('ctrlConsentToggle').checked
-      };
-    }
-
-    function syncControlsToJson() {
-      const ctrl = getControlValues();
-      document.getElementById('ctrlVersionDisplay').textContent = `v${ctrl.version}`;
-      const bundle = PRESET_TEMPLATES[currentPresetKey].buildBundle(ctrl);
-      document.getElementById('rawPayloadTextarea').value = JSON.stringify(bundle, null, 2);
-    }
-
-    function toggleRawEditor() {
-      const wrap = document.getElementById('rawEditorWrapper');
-      const chev = document.getElementById('rawEditorChevron');
-      const isHidden = wrap.classList.contains('hidden');
-      wrap.classList.toggle('hidden');
-      chev.textContent = isHidden ? '▾' : '▸';
-    }
-
-    function formatRawEditorJson() {
-      try {
-        const parsed = JSON.parse(document.getElementById('rawPayloadTextarea').value);
-        document.getElementById('rawPayloadTextarea').value = JSON.stringify(parsed, null, 2);
-        showToast('JSON formatted cleanly');
-      } catch (e) {
-        showToast('Invalid JSON syntax in editor');
-      }
-    }
-
-    // =========================================================================
-    // DETERMINISTIC LOCAL MIRROR ENGINE (100% SCHEMA-COMPATIBLE)
-    // =========================================================================
-    function runLocalEngine(method, path, body) {
-      if (method === 'GET' && path === '/v1/healthz') {
-        return {
-          status: 'ok',
-          uptime_seconds: Math.floor((Date.now() - localEngine.startTime) / 1000) + 180,
-          contexts_loaded: {
-            category: Object.keys(localEngine.contexts.category).length,
-            merchant: Object.keys(localEngine.contexts.merchant).length,
-            customer: Object.keys(localEngine.contexts.customer).length,
-            trigger: Object.keys(localEngine.contexts.trigger).length
-          }
-        };
-      }
-
-      if (method === 'GET' && path === '/v1/metadata') {
-        return {
-          team_name: 'MADHUP_SHARMA',
-          team_members: ['MADHUP_SHARMA'],
-          model: 'deterministic-rule-engine',
-          approach: 'four-context deterministic composer with grounded trigger dispatch and stateful reply handling',
-          contact_email: 'madhup.sharma.ug23@nsut.ac.in',
-          version: '2.0.0',
-          submitted_at: '2026-12-14T11:03:00Z'
-        };
-      }
-
-      if (method === 'POST' && path === '/v1/context') {
-        const { scope, context_id, version, payload } = body;
-        const existing = localEngine.contexts[scope]?.[context_id];
-        if (existing && version <= existing.version) {
-          return { accepted: false, reason: 'stale_version', current_version: existing.version };
-        }
-        localEngine.contexts[scope][context_id] = { version, payload };
-        return { accepted: true, ack_id: `ack_${context_id}_v${version}`, stored_at: new Date().toISOString() };
-      }
-
-      if (method === 'POST' && path === '/v1/tick') {
-        const actions = [];
-        for (const trgId of (body.available_triggers || [])) {
-          if (localEngine.dispatchedTriggers.has(trgId)) continue;
-          const trgWrap = localEngine.contexts.trigger[trgId];
-          if (!trgWrap) continue;
-          const trg = trgWrap.payload;
-          const mer = localEngine.contexts.merchant[trg.merchant_id]?.payload;
-          if (!mer) continue;
-          const cat = localEngine.contexts.category[mer.category_slug]?.payload || {};
-          const isHiEn = (mer.identity?.languages || []).includes('hi');
-
-          if (trg.scope === 'customer') {
-            const cus = localEngine.contexts.customer[trg.customer_id]?.payload;
-            if (!cus || !cus.preferences?.reminder_opt_in || !(cus.consent?.scope || []).includes('recall_reminders')) {
-              continue; // Guardrail blocks unconsented recipient
-            }
-            const convId = `conv_${trg.id}_${cus.customer_id}`;
-            const offer = mer.offers?.[0]?.title || 'our seasonal care package';
-            const slot = trg.payload?.slots?.[0] || 'Wed 6pm';
-            const cusHi = (cus.identity?.language_pref || '').includes('hi');
-            const msg = cusHi
-              ? `Hi ${cus.identity.name}, ${mer.identity.name} mein aapki next session due hai! ${offer} ke saath ${slot} slot reserve karein? Reply YES.`
-              : `Hi ${cus.identity.name}, your next session at ${mer.identity.name} is due! Reserve ${slot} with ${offer}? Reply YES.`;
-
-            localEngine.dispatchedTriggers.add(trgId);
-            localEngine.conversations[convId] = { kind: trg.kind, cannedCount: 0, ended: false };
-            actions.push({
-              conversation_id: convId,
-              merchant_id: mer.merchant_id,
-              customer_id: cus.customer_id,
-              send_as: 'merchant_on_behalf',
-              trigger_id: trg.id,
-              template_name: 'vera_customer_recall_v1',
-              body: msg,
-              cta: 'binary_yes_stop',
-              suppression_key: trg.suppression_key,
-              rationale: 'Verified reminder_opt_in=true & recall_reminders scope; grounded in live offer and preferred slot.'
-            });
-          } else if (trg.kind === 'research_digest') {
-            const item = (cat.digest || []).find(d => d.id === trg.payload?.top_item_id);
-            if (!item) continue;
-            const convId = `conv_${trg.id}_${mer.merchant_id}`;
-            const highRisk = mer.customer_aggregate?.high_risk_adult_count || 78;
-            const msg = `Dr. ${mer.identity.owner_first_name}, ${item.source}: ${item.title} (${item.trial_n.toLocaleString()}-patient trial). Relevant to your ${highRisk} high-risk adult patients. Want me to pull the abstract and draft a patient-ready WhatsApp? Reply YES.`;
-            localEngine.dispatchedTriggers.add(trgId);
-            localEngine.conversations[convId] = { kind: trg.kind, cannedCount: 0, ended: false };
-            actions.push({
-              conversation_id: convId,
-              merchant_id: mer.merchant_id,
-              customer_id: null,
-              send_as: 'vera',
-              trigger_id: trg.id,
-              template_name: 'vera_research_digest_v1',
-              body: msg,
-              cta: 'binary_yes_stop',
-              suppression_key: trg.suppression_key,
-              rationale: 'One research-digest item, cited source and only supplied trial/cohort facts.'
-            });
-          } else if (trg.kind === 'festival') {
-            const convId = `conv_${trg.id}_${mer.merchant_id}`;
-            const offer = mer.offers?.[0]?.title || 'your live offer';
-            const ctaPhrase = isHiEn ? 'Festive post draft kar doon? Reply YES.' : 'Shall I draft a festive post? Reply YES.';
-            const msg = `${mer.identity.owner_first_name}, ${trg.payload.festival} is on 31 Dec - ${trg.payload.days_until} days away. Your ${offer} is a natural festive hook. ${ctaPhrase}`;
-            localEngine.dispatchedTriggers.add(trgId);
-            localEngine.conversations[convId] = { kind: trg.kind, cannedCount: 0, ended: false };
-            actions.push({
-              conversation_id: convId,
-              merchant_id: mer.merchant_id,
-              customer_id: null,
-              send_as: 'vera',
-              trigger_id: trg.id,
-              template_name: 'vera_festival_v1',
-              body: msg,
-              cta: 'binary_yes_stop',
-              suppression_key: trg.suppression_key,
-              rationale: 'Festival relevance checked against category and supplied event date.'
-            });
-          } else if (trg.kind === 'perf_dip') {
-            const convId = `conv_${trg.id}_${mer.merchant_id}`;
-            const offer = mer.offers?.[0]?.title || 'your active offer';
-            const pct = Math.abs(Math.round((trg.payload.delta_pct || -0.35) * 100));
-            const ctaPhrase = isHiEn
-              ? `${offer} nearby searchers ko aaj push kar doon? Reply YES.`
-              : `Shall I push ${offer} to nearby searchers today? Reply YES.`;
-            const msg = `${mer.identity.owner_first_name}, calls are down ${pct}% over ${trg.payload.window} (baseline ${trg.payload.vs_baseline}). ${ctaPhrase}`;
-            localEngine.dispatchedTriggers.add(trgId);
-            localEngine.conversations[convId] = { kind: trg.kind, cannedCount: 0, ended: false };
-            actions.push({
-              conversation_id: convId,
-              merchant_id: mer.merchant_id,
-              customer_id: null,
-              send_as: 'vera',
-              trigger_id: trg.id,
-              template_name: 'vera_perf_dip_v1',
-              body: msg,
-              cta: 'binary_yes_stop',
-              suppression_key: trg.suppression_key,
-              rationale: 'Performance dip anchored to trigger delta; CTA uses merchant live offer.'
-            });
-          }
-        }
-        return { actions };
-      }
-
-      if (method === 'POST' && path === '/v1/reply') {
-        const conv = localEngine.conversations[body.conversation_id];
-        if (!conv || conv.ended) {
-          return { action: 'end', rationale: 'No active conversation exists for this conversation_id.' };
-        }
-        const txt = (body.message || '').toLowerCase();
-
-        // Opt-out / Hostile exit
-        if (/\b(stop|spam|unsubscribe|not right now|useless|band karo)\b/.test(txt)) {
-          conv.ended = true;
-          return { action: 'end', rationale: 'Opt-out request honored; this recipient has been muted.' };
-        }
-
-        // Canned Auto-Reply loop detection
-        if (/thank you for contacting|get back to you|out of office|auto-reply/.test(txt)) {
-          conv.cannedCount += 1;
-          if (conv.cannedCount >= 2) {
-            conv.ended = true;
-            return { action: 'end', rationale: 'Repeated automated reply detected across turns; exiting gracefully to avoid bot loop.' };
-          }
-          return {
-            action: 'send',
-            body: 'No rush at all—just reply YES whenever you are free and want me to set this up.',
-            cta: 'binary_yes_stop',
-            rationale: 'First canned auto-reply detected; sent single low-friction follow-up.'
-          };
-        }
-
-        // Affirmative intent handoff
-        if (/\b(yes|haan|ha|sure|ok|send|bana do|kar do|do it)\b/.test(txt)) {
-          conv.ended = true;
-          const handoff = {
-            research_digest: 'I’ll prepare the abstract summary and a customer-ready WhatsApp draft.',
-            festival: 'I’ll prepare the festive post using your live offer.',
-            perf_dip: 'I’ll boost your live offer to nearby searchers right away.',
-            recall_due: 'Confirmed! Your preferred slot is reserved and logged.'
-          };
-          return {
-            action: 'send',
-            body: handoff[conv.kind] || 'Got it! Proceeding with your requested action right away.',
-            cta: 'open_ended',
-            rationale: 'Clear affirmative intent detected; immediately handed off to the action instead of asking another qualifying question.'
-          };
-        }
-
-        return {
-          action: 'send',
-          body: 'Would you like me to prepare this draft right now? Reply YES or STOP.',
-          cta: 'binary_yes_stop',
-          rationale: 'Low-friction binary clarification prompt.'
-        };
-      }
-
-      return { error: 'Unknown endpoint' };
-    }
-
-    // =========================================================================
-    // NETWORK DISPATCHER & INSPECTOR LOGGING
-    // =========================================================================
-    function getBaseUrl() {
-      return document.getElementById('baseUrlInput').value.trim().replace(/\/+$/, '');
-    }
-
-    function setConnectionPill(mode, label, ms = null) {
-      const badge = document.getElementById('connBadge');
-      const dot = document.getElementById('connDot');
-      const text = document.getElementById('connText');
-      text.textContent = label;
-      if (ms !== null) document.getElementById('latencyBadge').textContent = `${ms} ms`;
-
-      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium ';
-      dot.className = 'w-1.5 h-1.5 rounded-full ';
-      if (mode === 'live') {
-        badge.className += 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        dot.className += 'bg-emerald-400';
-      } else if (mode === 'local') {
-        badge.className += 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
-        dot.className += 'bg-cyan-400';
-      } else {
-        badge.className += 'bg-amber-500/15 text-amber-300 border border-amber-500/30';
-        dot.className += 'bg-amber-400 animate-pulse';
-      }
-    }
-
-    function buildCurlCommand(method, path, body) {
-      const url = `${getBaseUrl()}${path}`;
-      if (method === 'GET') {
-        return `curl -s "${url}"`;
-      }
-      const jsonStr = JSON.stringify(body).replace(/'/g, "'\\''");
-      return `curl -s -X ${method} "${url}" -H "Content-Type: application/json" -d '${jsonStr}'`;
-    }
-
-    function recordNetworkEntry(method, path, reqBody, resBody, status, latencyMs, isLocal) {
-      const entry = {
-        id: `req_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        time: new Date().toLocaleTimeString([], { hour12: false }),
-        method,
-        path,
-        reqBody,
-        resBody,
-        status,
-        latencyMs,
-        isLocal,
-        curl: buildCurlCommand(method, path, reqBody)
-      };
-      networkLogs.unshift(entry);
-      if (networkLogs.length > 30) networkLogs.pop();
-      renderNetworkLogs();
-    }
-
-    function renderNetworkLogs() {
-      const list = document.getElementById('networkLogList');
-      document.getElementById('netEventCount').textContent = networkLogs.length;
-
-      if (networkLogs.length === 0) {
-        list.innerHTML = `<div class="text-center py-8 text-xs text-slate-500 font-mono">No HTTP calls recorded yet.</div>`;
-        return;
-      }
-
-      list.innerHTML = networkLogs.map((item, idx) => {
-        const methodColor = item.method === 'GET'
-          ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30'
-          : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
-        const statusColor = item.status >= 200 && item.status < 300 ? 'text-emerald-400' : 'text-rose-400';
-
-        return `
-          <details ${idx === 0 ? 'open' : ''} class="group rounded-xl bg-slate-950/90 border border-slate-800/90 overflow-hidden animate-fade-in-up">
-            <summary class="px-3 py-2 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-slate-900/90 transition">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold border ${methodColor}">${item.method}</span>
-                <span class="text-xs font-mono text-slate-200 truncate">${item.path}</span>
-              </div>
-              <div class="flex items-center gap-2 shrink-0 text-[10px] font-mono">
-                ${item.isLocal ? '<span class="px-1 py-0.5 rounded bg-cyan-950 text-cyan-300">SIM</span>' : ''}
-                <span class="${statusColor} font-bold">${item.status}</span>
-                <span class="text-slate-400">${item.latencyMs}ms</span>
-              </div>
-            </summary>
-            <div class="p-2.5 border-t border-slate-800/80 space-y-2 text-[11px] font-mono">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] text-slate-500">${item.time}</span>
-                <button type="button" onclick="copyCurlById('${item.id}')"
-                  class="px-2 py-0.5 rounded bg-slate-800 hover:bg-emerald-500/20 hover:text-emerald-300 text-slate-300 text-[10px] transition">
-                  Copy cURL
-                </button>
-              </div>
-              ${item.reqBody ? `
-                <div>
-                  <div class="text-[9px] uppercase tracking-wider text-slate-500 mb-0.5">Request Payload</div>
-                  <pre class="p-2 rounded-lg bg-slate-900 text-cyan-200 overflow-x-auto max-h-28 text-[10px]">${escapeHtml(JSON.stringify(item.reqBody, null, 2))}</pre>
-                </div>` : ''}
-              <div>
-                <div class="text-[9px] uppercase tracking-wider text-slate-500 mb-0.5">Response JSON</div>
-                <pre class="p-2 rounded-lg bg-slate-900 text-emerald-300 overflow-x-auto max-h-36 text-[10px]">${escapeHtml(JSON.stringify(item.resBody, null, 2))}</pre>
-              </div>
-            </div>
-          </details>
-        `;
-      }).join('');
-    }
-
-    function copyCurlById(id) {
-      const entry = networkLogs.find(e => e.id === id);
-      if (!entry) return;
-      const ta = document.createElement('textarea');
-      ta.value = entry.curl;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('Copied runnable cURL command!');
-    }
-
-    function clearNetworkLogs() {
-      networkLogs = [];
-      renderNetworkLogs();
-    }
-
-    async function callApi(method, path, body = null) {
-      const forceLocal = document.getElementById('localEngineToggle').checked;
-      const start = performance.now();
-
-      if (forceLocal) {
-        await new Promise(r => setTimeout(r, 70));
-        const res = runLocalEngine(method, path, body);
-        const ms = Math.round(performance.now() - start);
-        setConnectionPill('local', 'Local Engine', ms);
-        recordNetworkEntry(method, path, body, res, 200, ms, true);
-        return { ok: true, status: 200, data: res, isLocal: true };
-      }
-
-      try {
-        const opts = {
-          method,
-          headers: body ? { 'Content-Type': 'application/json' } : {}
-        };
-        if (body) opts.body = JSON.stringify(body);
-        const response = await fetch(`${getBaseUrl()}${path}`, opts);
-        const data = await response.json();
-        const ms = Math.round(performance.now() - start);
-        setConnectionPill('live', 'Live Render', ms);
-        recordNetworkEntry(method, path, body, data, response.status, ms, false);
-        return { ok: response.ok, status: response.status, data, isLocal: false };
-      } catch (err) {
-        document.getElementById('localEngineToggle').checked = true;
-        document.getElementById('corsBanner').classList.remove('hidden');
-        const res = runLocalEngine(method, path, body);
-        const ms = Math.round(performance.now() - start);
-        setConnectionPill('local', 'Auto-CORS Fallback', ms);
-        recordNetworkEntry(method, path, body, res, 200, ms, true);
-        return { ok: true, status: 200, data: res, isLocal: true };
-      }
-    }
-
-    // =========================================================================
-    // ENDPOINT ORCHESTRATION: PING, E2E PIPELINE, REPLIES & LOOPS
-    // =========================================================================
-    async function pingServer() {
-      setConnectionPill('loading', 'Pinging...');
-      const h = await callApi('GET', '/v1/healthz');
-      const m = await callApi('GET', '/v1/metadata');
-      if (h.ok && m.ok) {
-        showToast(`Connected • Team: ${m.data.team_name} • Uptime: ${h.data.uptime_seconds}s`);
-      }
-    }
-
-    function showTyping(show) {
-      const row = document.getElementById('waTypingRow');
-      const presence = document.getElementById('waPresenceText');
-      if (show) {
-        row.classList.remove('hidden');
-        presence.textContent = 'typing...';
-      } else {
-        row.classList.add('hidden');
-        presence.textContent = 'online • deterministic rule engine';
-      }
-    }
-
-    function appendWhatsAppBotMessage(act) {
-      const stream = document.getElementById('waStream');
-      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const card = document.createElement('div');
-      card.className = 'flex flex-col items-start max-w-[90%] animate-fade-in-up';
-
-      card.innerHTML = `
-        <div class="p-3 rounded-2xl rounded-tl-sm bg-[#202c33] border border-slate-700/70 text-slate-100 shadow-md space-y-2">
-          <div class="flex flex-wrap items-center gap-1">
-            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-mono font-semibold">
-              ${escapeHtml(act.template_name || 'vera_stateful_reply')}
-            </span>
-            ${act.cta ? `<span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 text-[9px] font-mono">cta: ${escapeHtml(act.cta)}</span>` : ''}
-            ${act.suppression_key ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[9px] font-mono">${escapeHtml(act.suppression_key)}</span>` : ''}
-          </div>
-          <p class="text-xs leading-relaxed text-white whitespace-pre-wrap">${escapeHtml(act.body)}</p>
-          ${act.rationale ? `
-            <div class="pt-1.5 border-t border-slate-700/70 text-[10px] text-slate-400 leading-snug">
-              <span class="text-emerald-400 font-semibold">Grounded Rationale:</span> ${escapeHtml(act.rationale)}
-            </div>` : ''}
-          <div class="flex items-center justify-between text-[9px] font-mono text-slate-500">
-            <span>${escapeHtml(act.send_as || 'vera')}</span>
-            <span>${time}</span>
-          </div>
-        </div>
-      `;
-      stream.appendChild(card);
-      stream.scrollTop = stream.scrollHeight;
-    }
-
-    function appendWhatsAppUserMessage(text, role, turn) {
-      const stream = document.getElementById('waStream');
-      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const card = document.createElement('div');
-      card.className = 'flex flex-col items-end ml-auto max-w-[85%] animate-fade-in-up';
-
-      card.innerHTML = `
-        <div class="px-3 py-2 rounded-2xl rounded-tr-sm bg-[#005c4b] border border-emerald-500/30 text-white shadow-md space-y-1">
-          <div class="text-[9px] font-mono text-emerald-200/80">${escapeHtml(role)} • Turn ${turn}</div>
-          <p class="text-xs leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</p>
-          <div class="text-right text-[9px] text-emerald-200/70">${time} ✓✓</div>
-        </div>
-      `;
-      stream.appendChild(card);
-      stream.scrollTop = stream.scrollHeight;
-    }
-
-    function appendWhatsAppSystemNotice(text, tone = 'neutral') {
-      const stream = document.getElementById('waStream');
+    function addBubble(text, sender = 'vera', meta = '') {
+      const box = document.getElementById('chatBox');
       const div = document.createElement('div');
-      const colors = tone === 'blocked'
-        ? 'bg-rose-950/80 border-rose-500/40 text-rose-200'
-        : 'bg-slate-900/90 border-slate-700/80 text-slate-300';
-      div.className = `mx-auto max-w-[300px] text-center px-3 py-2 rounded-xl border text-[11px] shadow animate-fade-in-up ${colors}`;
-      div.textContent = text;
-      stream.appendChild(div);
-      stream.scrollTop = stream.scrollHeight;
+      const isVera = sender === 'vera';
+      div.className = `max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm shadow ${isVera ? 'self-start bg-[#202c33] text-slate-100 rounded-tl-none' : 'self-end bg-[#005c4b] text-white rounded-tr-none'}`;
+      div.innerHTML = `<div class="leading-relaxed">${text}</div>${meta ? `<div class="text-[10px] text-slate-400 mt-1.5 border-t border-white/10 pt-1 font-mono">${meta}</div>` : ''}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
     }
 
-    function clearWhatsAppStream() {
-      document.getElementById('waStream').innerHTML = `
-        <div class="mx-auto max-w-[280px] text-center px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300 shadow">
-          Stream cleared. Run any scenario on the left to start a fresh conversation.
-        </div>`;
-      document.getElementById('waActiveConvBar').classList.add('hidden');
-      activeConversation = null;
+    async function api(path, method = 'GET', body = null) {
+      const t0 = performance.now();
+      const res = await fetch(getBase() + path, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : null
+      });
+      const data = await res.json();
+      const ms = Math.round(performance.now() - t0);
+      document.getElementById('latencyPill').textContent = `${ms} ms`;
+      document.getElementById('jsonViewer').textContent = JSON.stringify(data, null, 2);
+      return data;
     }
 
-    async function executeE2EPipeline() {
-      let bundle;
+    async function checkHealth() {
       try {
-        bundle = JSON.parse(document.getElementById('rawPayloadTextarea').value);
+        setStatus('Pinging...', true);
+        const h = await api('/v1/healthz');
+        const m = await api('/v1/metadata');
+        document.getElementById('jsonViewer').textContent = JSON.stringify({ healthz: h, metadata: m }, null, 2);
+        setStatus(`Online • ${m.team_name}`, true);
       } catch (e) {
-        showToast('Invalid JSON in editor — fix syntax first');
-        return;
+        setStatus('CORS / Network Error', false);
+        document.getElementById('jsonViewer').textContent = String(e);
       }
-
-      // 1. Push all contexts sequentially
-      for (const ctx of (bundle.contexts || [])) {
-        const res = await callApi('POST', '/v1/context', ctx);
-        if (res.data && res.data.accepted === false && res.data.reason === 'stale_version') {
-          updateRubricCriterion('crit5', 100, `STALE_VERSION BLOCKED (v${ctx.version} <= v${res.data.current_version})`, 'pass');
-          appendWhatsAppSystemNotice(`🛡️ Idempotency Guardrail: Rejected stale_version v${ctx.version} (current is v${res.data.current_version}).`, 'blocked');
-          showToast('stale_version rejected as expected!');
-          return;
-        }
-      }
-
-      // Auto-increment version slider for next run
-      const slider = document.getElementById('ctrlVersionSlider');
-      const nextV = Math.min(500, parseInt(slider.value, 10) + 1);
-      slider.value = nextV;
-      document.getElementById('ctrlVersionDisplay').textContent = `v${nextV}`;
-
-      // 2. Simulate typing & call POST /v1/tick
-      showTyping(true);
-      await new Promise(r => setTimeout(r, 380));
-      const tickRes = await callApi('POST', '/v1/tick', {
-        now: '2026-12-14T16:10:00Z',
-        available_triggers: bundle.triggerIds || []
-      });
-      showTyping(false);
-
-      const actions = tickRes.data?.actions || [];
-      if (actions.length === 0) {
-        const isConsentOff = !document.getElementById('ctrlConsentToggle').checked;
-        if (isConsentOff) {
-          updateRubricCriterion('crit3', 100, 'OPT-OUT GUARDRAIL PASSED', 'pass');
-          appendWhatsAppSystemNotice('🛡️ Consent Guardrail Triggered: Recipient has reminder_opt_in=false. Message blocked (actions: []).', 'blocked');
-          showToast('Consent guardrail blocked unconsented recipient!');
-        } else {
-          updateRubricCriterion('crit5', 100, 'SUPPRESSED (actions: [])', 'pass');
-          appendWhatsAppSystemNotice('POST /v1/tick returned actions: [] (trigger already dispatched or suppressed).');
-        }
-        syncControlsToJson();
-        return;
-      }
-
-      // Render outbound WhatsApp message(s)
-      actions.forEach(act => {
-        activeConversation = {
-          conversation_id: act.conversation_id,
-          merchant_id: act.merchant_id,
-          customer_id: act.customer_id || null,
-          from_role: act.customer_id ? 'customer' : 'merchant',
-          turn_number: 1,
-          trigger_id: act.trigger_id
-        };
-
-        document.getElementById('waActiveConvBar').classList.remove('hidden');
-        document.getElementById('waConvIdText').textContent = act.conversation_id;
-        document.getElementById('waTurnBadge').textContent = 'Turn 1';
-
-        appendWhatsAppBotMessage(act);
-      });
-
-      // Update Evaluation Rubric Scorecard dynamically
-      updateRubricCriterion('crit1', 100, 'GROUNDED & CITED', 'pass');
-      updateRubricCriterion('crit2', 100, currentLangMode === 'hi-en' ? 'HINGLISH FIT' : 'TONE MATCHED', 'pass');
-      if (document.getElementById('ctrlConsentToggle').checked) {
-        updateRubricCriterion('crit3', 90, 'CONSENT VERIFIED', 'pass');
-      }
-      syncControlsToJson();
-      showToast('Outbound WhatsApp message generated!');
     }
 
-    async function triggerQuickReply(text) {
-      document.getElementById('waUserInput').value = text;
-      await sendWhatsAppReply(text);
+    async function teardownServer() {
+      await api('/v1/teardown', 'POST', {});
+      document.getElementById('chatBox').innerHTML = '<div class="self-center text-[11px] bg-[#182229] text-emerald-400 px-3 py-1 rounded-lg border border-emerald-500/30">Server state cleared cleanly!</div>';
+      activeConv = null;
+      document.getElementById('convPill').textContent = 'no_active_conv';
+      setStatus('State Reset', true);
     }
 
-    async function submitWhatsAppForm(e) {
-      e.preventDefault();
-      const input = document.getElementById('waUserInput');
-      const val = input.value.trim();
-      if (!val) return;
-      input.value = '';
-      await sendWhatsAppReply(val);
-    }
+    async function runScenario(type) {
+      const now = new Date().toISOString();
+      const v = Math.floor(Date.now() / 1000);
+      document.getElementById('chatBox').innerHTML = '';
+      setStatus('Running ' + type + '...', true);
 
-    async function sendWhatsAppReply(messageText) {
-      if (!activeConversation) {
-        showToast('Run a Preset first to start a conversation!');
-        return;
+      let trigId = `trg_${type}_${v}`;
+      if (type === 'dentist') {
+        await api('/v1/context', 'POST', { scope: 'category', context_id: 'dentists', version: v, delivered_at: now, payload: { slug: 'dentists', offer_catalog: [{ title: 'Dental Cleaning @ ₹299' }], digest: [{ id: 'd1', source: 'JIDA Oct 2026, p.14', title: '3-mo fluoride recall cuts caries 38% better than 6-mo', trial_n: 2100, patient_segment: 'high_risk_adults' }] } });
+        await api('/v1/context', 'POST', { scope: 'merchant', context_id: 'm_meera', version: v, delivered_at: now, payload: { merchant_id: 'm_meera', category_slug: 'dentists', identity: { name: 'Dr. Meera Dental Clinic', owner_first_name: 'Meera', languages: ['en'] }, customer_aggregate: { high_risk_adult_count: 78 } } });
+        await api('/v1/context', 'POST', { scope: 'trigger', context_id: trigId, version: v, delivered_at: now, payload: { id: trigId, scope: 'merchant', kind: 'research_digest', merchant_id: 'm_meera', suppression_key: `res:${v}`, payload: { top_item_id: 'd1' } } });
+      } else if (type === 'salon') {
+        await api('/v1/context', 'POST', { scope: 'category', context_id: 'salons', version: v, delivered_at: now, payload: { slug: 'salons', offer_catalog: [{ title: 'Haircut @ ₹99' }] } });
+        await api('/v1/context', 'POST', { scope: 'merchant', context_id: 'm_riya', version: v, delivered_at: now, payload: { merchant_id: 'm_riya', category_slug: 'salons', identity: { name: 'Studio11 Salon', owner_first_name: 'Riya', languages: ['hi', 'en'] }, offers: [{ title: 'Bridal Glow Facial @ ₹799', status: 'active' }] } });
+        await api('/v1/context', 'POST', { scope: 'trigger', context_id: trigId, version: v, delivered_at: now, payload: { id: trigId, scope: 'merchant', kind: 'festival', merchant_id: 'm_riya', suppression_key: `fest:${v}`, payload: { festival: 'New Year Week', date: '2026-12-31T00:00:00Z', days_until: 17 } } });
+      } else if (type === 'restaurant') {
+        await api('/v1/context', 'POST', { scope: 'category', context_id: 'restaurants', version: v, delivered_at: now, payload: { slug: 'restaurants' } });
+        await api('/v1/context', 'POST', { scope: 'merchant', context_id: 'm_aman', version: v, delivered_at: now, payload: { merchant_id: 'm_aman', category_slug: 'restaurants', identity: { name: 'Pizza Junction', owner_first_name: 'Aman', languages: ['hi', 'en'] }, offers: [{ title: 'Farmhouse Pizza @ ₹199', status: 'active' }] } });
+        await api('/v1/context', 'POST', { scope: 'trigger', context_id: trigId, version: v, delivered_at: now, payload: { id: trigId, scope: 'merchant', kind: 'perf_dip', merchant_id: 'm_aman', suppression_key: `dip:${v}`, payload: { metric: 'calls', delta_pct: -0.35, window: '7d', vs_baseline: 28 } } });
+      } else if (type === 'customer_recall') {
+        await api('/v1/context', 'POST', { scope: 'merchant', context_id: 'm_riya', version: v, delivered_at: now, payload: { merchant_id: 'm_riya', category_slug: 'salons', identity: { name: 'Studio11 Salon', owner_first_name: 'Riya', languages: ['hi', 'en'] }, offers: [{ title: 'Bridal Glow Facial @ ₹799', status: 'active' }] } });
+        await api('/v1/context', 'POST', { scope: 'customer', context_id: 'c_neha', version: v, delivered_at: now, payload: { customer_id: 'c_neha', merchant_id: 'm_riya', identity: { name: 'Neha', language_pref: 'hi-en mix' }, relationship: { last_visit: '2026-07-10', visits_total: 3, services_received: ['haircut', 'spa'] }, state: 'lapsed_soft', preferences: { preferred_slots: 'weekday_evening', reminder_opt_in: true }, consent: { scope: ['recall_reminders'] } } });
+        await api('/v1/context', 'POST', { scope: 'trigger', context_id: trigId, version: v, delivered_at: now, payload: { id: trigId, scope: 'customer', kind: 'recall_due', merchant_id: 'm_riya', customer_id: 'c_neha', suppression_key: `rec:${v}`, payload: { slots: ['Wed 6pm', 'Thu 5pm'] } } });
       }
 
-      activeConversation.turn_number += 1;
-      const turn = activeConversation.turn_number;
-      document.getElementById('waTurnBadge').textContent = `Turn ${turn}`;
-      appendWhatsAppUserMessage(messageText, activeConversation.from_role, turn);
-
-      showTyping(true);
-      await new Promise(r => setTimeout(r, 340));
-
-      const payload = {
-        conversation_id: activeConversation.conversation_id,
-        merchant_id: activeConversation.merchant_id,
-        from_role: activeConversation.from_role,
-        message: messageText,
-        received_at: new Date().toISOString(),
-        turn_number: turn
-      };
-      if (activeConversation.customer_id) {
-        payload.customer_id = activeConversation.customer_id;
-      }
-
-      const res = await callApi('POST', '/v1/reply', payload);
-      showTyping(false);
-      const data = res.data || {};
-
-      if (data.action === 'send' && data.body) {
-        appendWhatsAppBotMessage({
-          body: data.body,
-          template_name: 'vera_stateful_reply',
-          cta: data.cta,
-          rationale: data.rationale,
-          send_as: 'vera'
-        });
-        updateRubricCriterion('crit4', 100, 'ACTION HANDOFF PASSED', 'pass');
+      const tick = await api('/v1/tick', 'POST', { now, available_triggers: [trigId] });
+      if (tick.actions && tick.actions.length > 0) {
+        const act = tick.actions[0];
+        activeConv = { conversation_id: act.conversation_id, merchant_id: act.merchant_id, customer_id: act.customer_id, from_role: act.customer_id ? 'customer' : 'merchant', trigger_id: trigId };
+        turnNumber = 2;
+        document.getElementById('convPill').textContent = act.conversation_id;
+        addBubble(act.body, 'vera', `template: ${act.template_name} • cta: ${act.cta}`);
+        const rc = document.getElementById('rationaleCard');
+        rc.textContent = `💡 Rationale: ${act.rationale}`;
+        rc.classList.remove('hidden');
+        setStatus('Dispatched ✓', true);
       } else {
-        appendWhatsAppSystemNotice(`Conversation Closed (action: "end") • ${data.rationale || 'Exited gracefully.'}`);
-        if (/opt-out|muted/i.test(data.rationale || '')) {
-          updateRubricCriterion('crit3', 100, 'OPT-OUT MUTED', 'pass');
-        }
-        if (/automated reply|loop/i.test(data.rationale || '')) {
-          updateRubricCriterion('crit4', 100, 'BOT LOOP EXITED', 'pass');
-        }
+        addBubble('⚠️ No action dispatched (suppressed or capped).', 'vera');
+        setStatus('Suppressed', false);
       }
     }
 
-    async function runAutoReplyLoopDemo() {
-      if (!activeConversation) {
-        showToast('Run a Preset first to start a conversation!');
-        return;
-      }
-      showToast('Firing 3 consecutive canned auto-replies...');
-      const canned = 'Thank you for contacting us. We will get back to you shortly.';
-      for (let i = 0; i < 3; i++) {
-        await sendWhatsAppReply(canned);
-        await new Promise(r => setTimeout(r, 420));
-      }
+    async function runDuplicateTick() {
+      if (!activeConv) return alert('Run a scenario first!');
+      const res = await api('/v1/tick', 'POST', { now: new Date().toISOString(), available_triggers: [activeConv.trigger_id] });
+      addBubble(`🔁 Duplicate Tick Result: ${res.actions.length} actions (Anti-spam verified!)`, 'vera');
     }
 
-    async function runDuplicateReTickCheck() {
-      if (!activeConversation) {
-        showToast('Run a Preset first before testing duplicate re-tick!');
-        return;
-      }
-      showTyping(true);
-      await new Promise(r => setTimeout(r, 280));
-      const res = await callApi('POST', '/v1/tick', {
-        now: new Date().toISOString(),
-        available_triggers: [activeConversation.trigger_id]
+    async function sendQuickReply(msg) {
+      if (!activeConv) return alert('Run a scenario first!');
+      addBubble(msg, 'user');
+      const res = await api('/v1/reply', 'POST', {
+        conversation_id: activeConv.conversation_id,
+        merchant_id: activeConv.merchant_id,
+        customer_id: activeConv.customer_id,
+        from_role: activeConv.from_role,
+        message: msg,
+        received_at: new Date().toISOString(),
+        turn_number: turnNumber++
       });
-      showTyping(false);
-
-      const count = (res.data?.actions || []).length;
-      if (count === 0) {
-        updateRubricCriterion('crit5', 100, 'DUPLICATE BLOCKED (actions: [])', 'pass');
-        appendWhatsAppSystemNotice('Anti-Repetition Verified: Re-ticking same trigger returned actions: [] (zero duplicate spam).');
-        showToast('Anti-repetition passed (actions: [])!');
-      }
+      const rc = document.getElementById('rationaleCard');
+      rc.textContent = `💡 Reply Rationale (${res.action}): ${res.rationale}`;
+      rc.classList.remove('hidden');
+      addBubble(res.body || `[Conversation Ended: ${res.rationale}]`, 'vera', `action: ${res.action}${res.cta ? ' • cta: ' + res.cta : ''}`);
     }
 
-    function resetAllWorkbench() {
-      localEngine.contexts = { category: {}, merchant: {}, customer: {}, trigger: {} };
-      localEngine.dispatchedTriggers.clear();
-      localEngine.conversations = {};
-      clearWhatsAppStream();
-      clearNetworkLogs();
-      Object.keys(rubricScores).forEach(k => {
-        rubricScores[k] = 0;
-        const num = k.replace('crit', '');
-        document.getElementById(`barCrit${num}`).style.width = '0%';
-        const b = document.getElementById(`badgeCrit${num}`);
-        b.textContent = 'PENDING';
-        b.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-400';
-      });
-      document.getElementById('overallScoreText').textContent = '0/100';
-      selectPreset('dentist');
-      showToast('Workbench reset to clean state');
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chatInput');
+      if (!inp.value.trim()) return;
+      sendQuickReply(inp.value.trim());
+      inp.value = '';
     }
-
-    // =========================================================================
-    // INITIALIZATION
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      selectPreset('dentist');
-      pingServer();
-    });
   </script>
 </body>
 </html>
