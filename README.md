@@ -1,6 +1,6 @@
 # Vera message engine
 
-Deterministic, rule-based `compose(category, merchant, trigger, customer?)` behind `/v1/context`, `/v1/tick`, `/v1/reply`, `/v1/healthz` and `/v1/metadata`. No LLM at runtime.
+Deterministic, rule-based `compose(category, merchant, trigger, customer?)` behind `/v1/context`, `/v1/tick`, `/v1/reply`, `/v1/healthz` and `/v1/metadata`. 
 
 - One composer per trigger kind, grounded in pushed context; placeholder triggers fall back to merchant, category and customer data.
 - Skips expired or repeated triggers, muted recipients and customers without consent.
